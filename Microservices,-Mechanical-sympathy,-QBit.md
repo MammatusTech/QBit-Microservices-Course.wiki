@@ -2,7 +2,7 @@
 If you are interested in software, engineering, or just happen to be around people who are interested. I am sure that you have heard about the buzz around Microservices. Popular names such as Amazon and Netflix are using the Microsevices architectural and many more are considering to switch over to this powerful architectural. What are Microsevices? and why so many developers and software engineers are choosing to use Microsevices?
 
 On a high level. The common way of building software is the monolithic way; meaning all parts/services of the software you are building is one huge process. If you want to add a capability to it you have to change the entire code/system because you are dealing with one huge block, all services/capabilities of the software is one process.
-On the other hand with a Microservice architectural each service/capability has its own process. These services can talk to each other via Rest or a simple messaging queue. With Microservices you can easily add a service/capability without changing your system because each service has its own process. Here is a representation to demonstrate:
+On the other hand with a Microservice architectural each service/capability has its own process. These services can talk to each other via REST or a simple messaging queue. With Microservices you can easily add a service/capability without changing your system because each service has its own process. Here is a representation to demonstrate:
 
 ![](http://1.bp.blogspot.com/-mOX1RqDr-Ig/Vjrn4i2ab2I/AAAAAAAAAWY/MVl68wlsjGY/s1600/Screen%2BShot%2B2015-11-04%2Bat%2B9.21.16%2BPM.png)
 
@@ -11,5 +11,10 @@ Also when you want to deploy your program, with monolith you have copy the entir
 Lets look at Netflix.com for example. As mentioned before Netflix uses the Microservice approach. There are so many services running in the background in order to get the final product of Netflix that we all like. Some of these services are as follows: Service for processing payments, Service for recommending movies, Services for searching for movies, Service for renewing you membership, and many more.    
 
 ![](http://3.bp.blogspot.com/-cyCsTLEgfPE/Vjrn2yuQfjI/AAAAAAAAAWQ/lAPu4_dagY4/s1600/Screen%2BShot%2B2015-11-04%2Bat%2B9.21.45%2BPM.png)
- 
+
+All of these services can talk to each other via REST, Websocket, or a simple messaging queue. Also with this model would be responsible for its own data. 
+
+The Microsevice approach will make your system or application loosely coupled if for example you have thought of an idea for your application after you have finished your application. You can easily add a service that reflects your idea without changing your entire system. You can treat your system as if it was built by many small blocks (Microservices) if something breaks you can easily fix it or replace it. You can easily assign small groups of people to work on a simple task (Microservice) that would be much easier and more productive than assigning a huge group to work on a huge system.
+
+
 
