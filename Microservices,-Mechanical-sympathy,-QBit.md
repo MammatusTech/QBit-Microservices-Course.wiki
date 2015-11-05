@@ -1,8 +1,9 @@
 ##Microservices
-
 If you are interested in software, engineering, or just happen to be around people who are interested. I am sure that you have heard about the buzz around Microservices. Popular names such as Amazon and Netflix are using the Microsevices architectural and many more are considering to switch over to this powerful architectural. What are Microsevices? and why so many developers and software engineers are choosing to use Microsevices?
 
 On a high level. The common way of building software is the monolithic way; meaning all parts/services of the software you are building is one huge process. If you want to add a capability to it you have to change the entire code/system because you are dealing with one huge block, all services/capabilities of the software is one process.
 On the other hand with a Microservice architectural each service/capability has its own process. These services can talk to each other via Rest or a simple messaging queue. With Microservices you can easily add a service/capability without changing your system because each service has its own process. Here is a representation to demonstrate:
+
+![](http://1.bp.blogspot.com/-mOX1RqDr-Ig/Vjrn4i2ab2I/AAAAAAAAAWY/MVl68wlsjGY/s1600/Screen%2BShot%2B2015-11-04%2Bat%2B9.21.16%2BPM.png)
  
 
