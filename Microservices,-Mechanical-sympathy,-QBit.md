@@ -5,5 +5,11 @@ On a high level. The common way of building software is the monolithic way; mean
 On the other hand with a Microservice architectural each service/capability has its own process. These services can talk to each other via Rest or a simple messaging queue. With Microservices you can easily add a service/capability without changing your system because each service has its own process. Here is a representation to demonstrate:
 
 ![](http://1.bp.blogspot.com/-mOX1RqDr-Ig/Vjrn4i2ab2I/AAAAAAAAAWY/MVl68wlsjGY/s1600/Screen%2BShot%2B2015-11-04%2Bat%2B9.21.16%2BPM.png)
+
+Also when you want to deploy your program, with monolith you have copy the entire system as one block and copy it to many servers. On the other hand with Microsevices when you want to deploy you have the option to copy the needed services to the servers as needed.
+
+Lets look at Netflix.com for example. As mentioned before Netflix uses the Microservice approach. There are so many services running in the background in order to get the final product of Netflix that we all like. Some of these services are as follows: Service for processing payments, Service for recommending movies, Services for searching for movies, Service for renewing you membership, and many more.    
+
+![](http://3.bp.blogspot.com/-cyCsTLEgfPE/Vjrn2yuQfjI/AAAAAAAAAWQ/lAPu4_dagY4/s1600/Screen%2BShot%2B2015-11-04%2Bat%2B9.21.45%2BPM.png)
  
 
