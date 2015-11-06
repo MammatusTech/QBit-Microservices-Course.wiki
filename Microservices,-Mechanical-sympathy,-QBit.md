@@ -16,9 +16,12 @@ All of these services can talk to each other via REST, Websocket, or a simple me
 
 The Microsevice approach will make your system or application loosely coupled if for example you have thought of an idea for your application after you have finished your application. You can easily add a service that reflects your idea without changing your entire system. You can treat your system as if it was built by many small blocks (Microservices) if something breaks you can easily fix it or replace it. You can easily assign small groups of people to work on a service (Microservice) for example you can assign a small group to work on the 'Recommendation engine service' that we have mentioned above in the MovieFlix example that would be much easier and more productive than assigning a huge group to work on a huge system.
 
-A key aspect of Microservices is 'mechanical sympathy'. What is mechanical sympathy
+A key aspect of Microservices is 'mechanical sympathy'. What is mechanical sympathy?
 
 ##Mechanical sympathy 
 
+Originally the racing driver Jackie Stewart came up with the word 'Mechanical sympathy'. What he meant by it is that a driver gets the best out of his car by simply having a great understanding of how his car works. He does not need to know how to rebuild the engine or the transmission etc... he just needs to know how it works, and work in harmony with his car. Take a look at the following picture of a Formula one steering wheel:
+
+![](http://2.bp.blogspot.com/-qJ21460eIkk/VjxYUwwMROI/AAAAAAAAAWs/iAjsh8qDf1k/s1600/steering_wheel.jpg)
 
 
