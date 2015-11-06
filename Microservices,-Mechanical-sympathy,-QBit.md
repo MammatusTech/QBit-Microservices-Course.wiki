@@ -24,4 +24,6 @@ Originally the racing driver Jackie Stewart came up with the word 'Mechanical sy
 
 ![](http://2.bp.blogspot.com/-qJ21460eIkk/VjxYUwwMROI/AAAAAAAAAWs/iAjsh8qDf1k/s1600/steering_wheel.jpg)
 
+It looks scary compared to an ordinary steeling wheel huh, don't be intimidated by all the nobs you see; for example one of them is used to make the car go faster but at the same time it will wear the engine down and consume more fuel, another one is to adjust the front and rear brake balance. so all these nobs are just tools for the driver to get the most speed out of his car, this explains "mechanical sympathy". This is also explained this way by Martin Thompson.
+
 
