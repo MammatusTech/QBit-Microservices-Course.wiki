@@ -12,9 +12,10 @@ Lets look at Netflix.com for example. As mentioned before Netflix uses the Micro
 
 ![](http://3.bp.blogspot.com/-cyCsTLEgfPE/Vjrn2yuQfjI/AAAAAAAAAWQ/lAPu4_dagY4/s1600/Screen%2BShot%2B2015-11-04%2Bat%2B9.21.45%2BPM.png)
 
-All of these services can talk to each other via REST, Websocket, or a simple messaging queue. Also with this model would be responsible for its own data. 
+All of these services can talk to each other via REST, Websocket, or a simple messaging queue. The communication between services in a Microservice architecture is stateless meaning that each request between services is independent, in other words lets say a service broke in your system the service next to it should not be affected. It should continue to run as usual. Also in a Microsevice architecture each service would be responsible for its own data. 
 
-The Microsevice approach will make your system or application loosely coupled if for example you have thought of an idea for your application after you have finished your application. You can easily add a service that reflects your idea without changing your entire system. You can treat your system as if it was built by many small blocks (Microservices) if something breaks you can easily fix it or replace it. You can easily assign small groups of people to work on a simple task (Microservice) that would be much easier and more productive than assigning a huge group to work on a huge system.
+The Microsevice approach will make your system or application loosely coupled if for example you have thought of an idea for your application after you have finished your application. You can easily add a service that reflects your idea without changing your entire system. You can treat your system as if it was built by many small blocks (Microservices) if something breaks you can easily fix it or replace it. You can easily assign small groups of people to work on a service (Microservice) for example you can assign a small group to work on the 'Recommendation engine service' that we have mentioned above in the MovieFlix example that would be much easier and more productive than assigning a huge group to work on a huge system.
+
 
 
 
