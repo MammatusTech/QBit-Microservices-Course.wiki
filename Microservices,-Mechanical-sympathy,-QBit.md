@@ -34,3 +34,10 @@ We also proved that to be the case. With our QBit Library we practice the Micros
 
 In the following sections will introduce QBit, show how we are using Microservices and mechanical sympathy in order to get this incredible speed.  
 
+##What is QBit?
+
+QBit is a Java microservice lib. QBit is a reactive programming lib for building microservices - JSON, HTTP, WebSocket, and REST. QBit uses reactive programming to build elastic REST, and WebSockets based cloud friendly, web services. SOA evolved for mobile and cloud. ServiceDiscovery, Health, reactive StatService, events, Java idiomatic reactive programming for Microservices.
+
+With QBit everything is a queue. You have a choice. You can embrace it and control it. You can optimize for it. Or you can hide behind abstractions. QBit opens you up to peeking into what is going on, and allows you to pull some levers without selling your soul.
+
+QBit is a library not a framework. You can mix and match QBit with Spring, Guice, etc.
