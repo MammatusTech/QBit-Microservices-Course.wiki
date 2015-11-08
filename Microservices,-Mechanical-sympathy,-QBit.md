@@ -28,5 +28,9 @@ It looks scary compared to an ordinary steeling wheel huh, don't be intimidated 
 
 We believe it is very similar in computer science, developers can write very fast code if they have a good understanding of how the hardware used in computing (CPU, L1 cache, L2, L3, main memory, etc...) works.
 
-We also proved that to be the case. With our QBit platform we practice the Microservice architecture and mechanical sympathy, and we were able to get close to 200 million ping pong calls per second which is an incredible speed. In the following sections will introduce QBit, show how we are using Microservices and mechanical sympathy in order to get this incredible speed.  
+We also proved that to be the case. With our QBit Library we practice the Microservice architecture and mechanical sympathy, and we were able to get close to 200 million ping pong calls per second which is an incredible speed.
+
+![QBit the microservice framework for java](https://docs.google.com/spreadsheets/d/1kd3gjyyz1MyTJvNLJ-BC0YIkzIU-8YYLLrxpjUl0TBQ/pubchart?oid=781959089&format=image)
+
+In the following sections will introduce QBit, show how we are using Microservices and mechanical sympathy in order to get this incredible speed.  
 
