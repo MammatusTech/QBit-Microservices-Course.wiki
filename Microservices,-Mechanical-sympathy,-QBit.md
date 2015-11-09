@@ -41,3 +41,7 @@ QBit is a Java microservice lib. QBit is a reactive programming lib for building
 With QBit everything is a queue. You have a choice. You can embrace it and control it. You can optimize for it. Or you can hide behind abstractions. QBit opens you up to peeking into what is going on, and allows you to pull some levers without selling your soul.
 
 QBit is a library not a framework. You can mix and match QBit with Spring, Guice, etc.
+
+####Metrics, Monitoring, Health checks
+
+With Microservices; Metrics, Heath checks, and monitoring are not only present to be able to graph them and understand over time but you should be able to query these metrics and make decision. With a true Mircoservice You should be able to query these metrics and make decision. The ability not just to monitor but also to react. This is what we do with QBit. 
