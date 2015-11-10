@@ -140,5 +140,16 @@ public class HelloWorldService {
 }
 ```
 
+####Run the service
+
+```bash
+cd ~/hello-world
+
+gradle run
+``` 
+
+####Hit the service with a query
+
+```bash
 
  
