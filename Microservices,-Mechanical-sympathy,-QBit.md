@@ -44,4 +44,5 @@ QBit is a library not a framework. You can mix and match QBit with Spring, Guice
 
 ####Metrics, Monitoring, Health checks
 
-With Microservices; Metrics, Heath checks, and monitoring are not only present to be able to graph them and understand over time but you should be able to query these metrics and make decision. With a true Mircoservice You should be able to query these metrics and make decision. The ability not just to monitor but also to react. This is what we do with QBit. 
+With Microservices; Metrics, Health checks, and monitoring are not only present to be able to graph them and understand them over time but you should be able to query these metrics and make decision based on them. A true Mircoservice embraces the ability not just to monitor but also to react. This is what we do with QBit. We will go over a simple 'Hello World' example to demonstrate how to query or to access the service, to see the health status of the service, to list all healthy nodes (Node is service, service bundle, queue, or server endpoint that is being monitored), to list all healthy nodes, and to show service stats and metrics.
+ 
