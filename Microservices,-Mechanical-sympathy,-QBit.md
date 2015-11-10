@@ -144,12 +144,46 @@ public class HelloWorldService {
 
 ```bash
 cd ~/hello-world
-
 gradle run
+
+Servers started
+> Building 75% > :hello-world:run
 ``` 
 
 ####Hit the service with a query
 
 ```bash
+curl http://localhost:8080/root/hello/hello
+"hello 1447136327482"
+```
+
+####Check the health for this service
+
+```bash 
+curl http://localhost:8080/__health
+"ok"
+```
+Returns "ok" if all registered health systems are healthy.
+
+####List all running services
+
+```bash
+curl http://localhost:7777/__admin/all-nodes/
+["HelloWorldService"]
+```
+
+####List all healthy nodes
+
+```bash
+http://localhost:7777/__admin/healthy-nodes/
+["HelloWorldService"]
+```
+
+####Show service's stats and metrics
+
+```bash
+curl http://localhost:8080/__stats/instance
+{"MetricsKV":{"application.title.goes.here.engin3.local.jvm.thread.daemon.count.min":10,"application.title.goes.here.engin3.local.jvm.thread.daemon.count.median":11,"application.title.goes.here.engin3.local.jvm.up.time.seconds.median":240,"application.title.goes.here.engin3.local.jvm.thread.peak.count.max":35,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used.mean":1.957786E7,"application.title.goes.here.engin3.local.jvm.up.time.minutes.min":1,"application.title.goes.here.engin3.local.jvm.up.time.minutes.count":7,"application.title.goes.here.engin3.local.jvm.mem.heap.used.count":8,"application.title.goes.here.engin3.local.jvm.mem.heap.used.max":79327816,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used.median":19749160,"application.title.goes.here.engin3.local.jvm.up.time.minutes.max":7,"application.title.goes.here.engin3.local.jvm.up.time.seconds.std":120.0,"application.title.goes.here.engin3.local.jvm.mem.heap.free.median":200241676,"application.title.goes.here.engin3.local.jvm.thread.started.count.median":36,"application.title.goes.here.engin3.local.jvm.mem.heap.max":3817865216,"application.title.goes.here.engin3.local.jvm.os.load.level.mean":3.8,"application.title.goes.here.engin3.local.jvm.mem.heap.free.mean":2.01478624E8,"application.title.goes.here.engin3.local.jvm.up.time.minutes":7,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used.max":20615648,"application.title.goes.here.engin3.local.jvm.thread.count.min":32,"application.title.goes.here.engin3.local.jvm.thread.count.median":34,"application.title.goes.here.engin3.local.jvm.thread.started.count.mean":35.666668,"application.title.goes.here.engin3.local.jvm.up.time.seconds.count":7,"application.title.goes.here.engin3.local.jvm.mem.total":257425408,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used.count":8,"application.title.goes.here.engin3.local.jvm.thread.peak.count.median":34,"application.title.goes.here.engin3.local.jvm.os.load.level.std":1.1661904,"application.title.goes.here.engin3.local.jvm.thread.started.count.max":37,"application.title.goes.here.engin3.local.jvm.mem.heap.free.min":178097592,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used.min":17808176,"application.title.goes.here.engin3.local.jvm.mem.heap.free.count":8,"application.title.goes.here.engin3.local.jvm.thread.daemon.count.max":11,"application.title.goes.here.engin3.local.jvm.thread.started.count.count":3,"application.title.goes.here.engin3.local.jvm.up.time.minutes.mean":4.0,"application.title.goes.here.engin3.local.jvm.thread.count.max":35,"application.title.goes.here.engin3.local.jvm.os.load.level.median":4,"application.title.goes.here.engin3.local.jvm.thread.started.count":37,"application.title.goes.here.engin3.local.jvm.mem.heap.free.max":234862872,"application.title.goes.here.engin3.local.jvm.thread.peak.count":35,"application.title.goes.here.engin3.local.jvm.up.time.seconds.mean":240.0,"application.title.goes.here.engin3.local.jvm.thread.peak.count.std":1.2472191,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used":20493488,"application.title.goes.here.engin3.local.jvm.thread.count.count":3,"HelloWorldService":1,"application.title.goes.here.engin3.local.jvm.up.time.seconds":420,"application.title.goes.here.engin3.local.jvm.up.time.seconds.min":60,"application.title.goes.here.engin3.local.jvm.thread.count":35,"application.title.goes.here.engin3.local.jvm.up.time.minutes.std":2.0,"application.title.goes.here.engin3.local.jvm.up.time.minutes.median":4,"application.title.goes.here.engin3.local.jvm.thread.daemon.count.mean":10.5,"application.title.goes.here.engin3.local.jvm.mem.heap.used":79327816,"application.title.goes.here.engin3.local.jvm.thread.started.count.min":34,"application.title.goes.here.engin3.local.jvm.os.load.level.min":2,"application.title.goes.here.engin3.local.jvm.up.time.seconds.max":420,"application.title.goes.here.engin3.local.jvm.mem.non.heap.used.std":1012397.7,"application.title.goes.here.engin3.local.jvm.mem.heap.used.mean":5.5946792E7,"application.title.goes.here.engin3.local.jvm.mem.heap.used.std":1.6734474E7,"application.title.goes.here.engin3.local.jvm.os.load.level":5,"application.title.goes.here.engin3.local.jvm.mem.non.heap.max":-1,"application.title.goes.here.engin3.local.jvm.thread.started.count.std":1.2472191,"application.title.goes.here.engin3.local.jvm.thread.peak.count.count":3,"application.title.goes.here.engin3.local.jvm.os.load.level.max":5,"application.title.goes.here.engin3.local.jvm.thread.daemon.count":11,"application.title.goes.here.engin3.local.jvm.thread.daemon.count.count":2,"application.title.goes.here.engin3.local.jvm.mem.heap.used.min":22562536,"application.title.goes.here.engin3.local.jvm.thread.peak.count.min":32,"application.title.goes.here.engin3.local.jvm.os.load.level.count":5,"application.title.goes.here.engin3.local.jvm.thread.daemon.count.std":0.5,"application.title.goes.here.engin3.local.jvm.thread.peak.count.mean":33.666668,"application.title.goes.here.engin3.local.jvm.thread.count.std":1.2472191,"application.title.goes.here.engin3.local.jvm.mem.heap.free.std":1.6734474E7,"application.title.goes.here.engin3.local.jvm.thread.count.mean":33.666668,"application.title.goes.here.engin3.local.jvm.mem.heap.used.median":57183732,"application.title.goes.here.engin3.local.jvm.mem.heap.free":178097592},"MetricsMS":{"application.title.goes.here.engin3.local.jvm.gc.collector.ps.scavengecollection.time":[11]},"MetricsC":{"HelloWorldService.startBatchCount":1,"application.title.goes.here.engin3.local.jvm.gc.collector.ps.scavengecollection.count":1,"HelloWorldService.receiveCount":1},"version":1}
+```
 
  
