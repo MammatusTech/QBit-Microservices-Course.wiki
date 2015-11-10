@@ -45,4 +45,100 @@ QBit is a library not a framework. You can mix and match QBit with Spring, Guice
 ####Metrics, Monitoring, Health checks
 
 With Microservices; Metrics, Health checks, and monitoring are not only present to be able to graph them and understand them over time but you should be able to query these metrics and make decision based on them. A true Mircoservice embraces the ability not just to monitor but also to react. This is what we do with QBit. We will go over a simple 'Hello World' example to demonstrate how to query or to access the service, to see the health status of the service, to list all healthy nodes (Node is service, service bundle, queue, or server endpoint that is being monitored), to list all healthy nodes, and to show service stats and metrics.
+
+You can get the code for all the examples you find on this tutorial from here:
+
+```bash
+git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
+```
+
+####build.gradle Listing for the hello-world example
+
+```java
+/*
+ * Copyright (c) 2015. Rick Hightower, Mammatus Technology (http://www.mammatustech.com/)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *  		http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * QBit - The Microservice lib for Java : JSON, WebSocket, REST. Be The Web!
+ */
+group 'qbit-ex'
+version '1.0-SNAPSHOT'
+
+apply plugin: 'java'
+
+apply plugin: 'application'
+
+
+mainClassName = "com.mammatustech.HelloWorldService"
+
+
+compileJava {
+    sourceCompatibility = 1.8
+}
+
+repositories {
+    mavenCentral()
+    mavenLocal()
+}
+
+dependencies {
+    testCompile group: 'junit', name: 'junit', version: '4.11'
+    compile group: 'io.advantageous.qbit', name: 'qbit-admin', version: '0.9.1.RELEASE'
+    compile group: 'io.advantageous.qbit', name: 'qbit-vertx', version: '0.9.1.RELEASE'
+
+}
+```
+
+####HelloWorldService.java Listing
+
+```java
+package com.mammatustech;
+
+
+import io.advantageous.qbit.admin.ManagedServiceBuilder;
+import io.advantageous.qbit.annotation.RequestMapping;
+
+
+@RequestMapping("/hello")
+public class HelloWorldService {
+
+
+    @RequestMapping("/hello")
+    public String hello() {
+        return "hello " + System.currentTimeMillis();
+    }
+
+    public static void main(final String... args) {
+        final ManagedServiceBuilder managedServiceBuilder =
+                ManagedServiceBuilder.managedServiceBuilder().setRootURI("/root");
+
+        /* Start the service. */
+        managedServiceBuilder.addEndpointService(new HelloWorldService())
+                .getEndpointServerBuilder()
+                .build().startServer();
+
+        /* Start the admin builder which exposes health end-points and meta data. */
+        managedServiceBuilder.getAdminBuilder().build().startServer();
+
+        System.out.println("Servers started");
+
+
+    }
+
+
+}
+```
+
+
  
