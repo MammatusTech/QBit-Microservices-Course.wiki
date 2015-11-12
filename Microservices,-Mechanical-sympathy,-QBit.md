@@ -190,7 +190,7 @@ As you can see with QBit monitoring, health check, and metrics are very easy to 
 
 ##QBit Reactor
 
-In order to scale with a microservice architecture you need asynchronous calls put in place because with a microservice architecture you have components/services connected to each other via REST across different servers and processes. This introduces all sorts of coordination issues because now you have to consider issues like Network latency, fault tolerance, etc... So coordinating asynchronous calls is somewhat difficult. But in order to have a true microservice architecture you need to deal with asynchronous calls because as Martin Fowler mentioned in one of his papers
+In order to scale with a microservice architecture you need asynchronous calls put in place because with a microservice architecture you have components/services connected to each other via REST across different servers and processes. This introduces all sorts of coordination issues because now you have to consider issues like Network latency, fault tolerance, etc... And coordinating asynchronous calls is somewhat difficult. But in order to have a true microservice architecture you need to deal with asynchronous calls. As Martin Fowler mentioned in one of his papers
 
 > "Any time you have a number of synchronous calls between services you will encounter the multiplicative effect of downtime. Simply, this is when the downtime of your system becomes the product of the downtimes of the individual components. You face a choice, making your calls asynchronous or managing the downtime."
 ([Microservices paper by Martin Fowler](http://martinfowler.com/articles/microservices.html)).
