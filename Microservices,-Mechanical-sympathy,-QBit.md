@@ -188,5 +188,14 @@ curl http://localhost:8080/__stats/instance
 
 As you can see with QBit monitoring, health check, and metrics are very easy to retrieve. You can just query them, that enables you to easily react.
 
-##In progress
+##QBit Reactor
+
+In order to scale with a microservice architecture you need asynchronous calls put in place because with a microservice architecture you have components/services connected to each other via REST across different servers and processes. This introduces all sorts of coordination issues because now you have to consider issues like Network latency, fault tolerance, etc... So coordinating asynchronous calls is somewhat difficult. But in order to have a true microservice architecture you need to deal with asynchronous calls because as Martin Fowler mentioned in one of his papers
+
+> "Any time you have a number of synchronous calls between services you will encounter the multiplicative effect of downtime. Simply, this is when the downtime of your system becomes the product of the downtimes of the individual components. You face a choice, making your calls asynchronous or managing the downtime."
+([Microservices paper by Martin Fowler](http://martinfowler.com/articles/microservices.html)).
+
+QBit provides support for coordinating asynchronous calls and avoiding cascading failures. 
+
+To conclude if you see a tutorial that makes a lot of synchronous calls and does not discuss eliminating cascading failures and the need for asynchronous programming, realize you are not really reading a microserivce tutorial, you are reading a tutorial most likely on how to expose your classes as REST. Microservices is more. This is a microservices tutorial.
  
