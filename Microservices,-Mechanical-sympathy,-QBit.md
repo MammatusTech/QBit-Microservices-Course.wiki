@@ -198,4 +198,8 @@ In order to scale with a microservice architecture you need asynchronous calls p
 QBit provides support for coordinating asynchronous calls and avoiding cascading failures. 
 
 To conclude if you see a tutorial that makes a lot of synchronous calls and does not discuss eliminating cascading failures and the need for asynchronous programming, realize you are not really reading a microserivce tutorial, you are reading a tutorial most likely on how to expose your classes as REST. Microservices is more. This is a microservices tutorial.
+
+Asynchronous programming is also very important if you want to make the best use of your hardware. There is little point in starting up thousands of threads that are waiting on IO. Instead you can have fewer CPU threads and use a async model.
+
+An asynchronous programming model is not in and of itself a reactive programming model. You need asynchronous model before you can have a truly reactive model. In order to have a reactive model, you need to be able to coordinate asynchronous calls.
  
