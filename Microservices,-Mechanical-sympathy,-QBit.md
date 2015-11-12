@@ -188,7 +188,7 @@ curl http://localhost:8080/__stats/instance
 
 As you can see with QBit monitoring, health check, and metrics are very easy to retrieve. You can just query them, that enables you to easily react.
 
-##QBit Reactor
+##QBit's Reactor
 
 In order to scale with a microservice architecture you need asynchronous calls put in place because with a microservice architecture you have components/services connected to each other via REST across different servers and processes. This introduces all sorts of coordination issues because now you have to consider issues like Network latency, fault tolerance, etc... And coordinating asynchronous calls is somewhat difficult. But in order to have a true microservice architecture you need to deal with asynchronous calls. As Martin Fowler mentioned in one of his papers
 
@@ -202,4 +202,69 @@ To conclude if you see a tutorial that makes a lot of synchronous calls and does
 Asynchronous programming is also very important if you want to make the best use of your hardware. There is little point in starting up thousands of threads that are waiting on IO. Instead you can have fewer CPU threads and use a async model.
 
 An asynchronous programming model is not in and of itself a reactive programming model. You need asynchronous model before you can have a truly reactive model. In order to have a reactive model, you need to be able to coordinate asynchronous calls.
+
+**What makes a system a reactive system?** The ability to handle a non-responsive system is what makes a reactive system reactive. The system has to be able to react to things like timeouts or downstream failures. The main mission of reactive system is to not have a cascading failure.
+Things like async call coordination, handling async call timeouts, coordinating complex async calls, and populating caches based on events, and having periodic jobs to manage real-time stats, cache eviction, and complex call coordination is needed. A system that provides these things is a reactive system. In QBit the main interface to this reactive system is the Reactor.
+
+The `Reactor` ensures that *async calls* come in on the same thread as the method calls and event publication that the ServiceQueue already handles not a foriegn thread so the callback handlers are thread safe. The `Reactor` is more or less a utility class to manage async calls and periodic jobs.
+
+The `Reactor` works in concert with a `ServiceQueue` to manage async calls and schedule periodic jobs. Recall that events and method calls that come through a `ServiceQueue` are guaranteed to come in on the same thread. The `ServiceQueue` based service is inherently thread safe. This is not a new idea *DCOM* supported this with active objects and apartment model threading, *Akka* supports this same concept with typed Actors and the LMAX architecture for trading uses the same principle (although souped up and highly optimized for high-speed trading). As it turns out, CPUs are fairly fast, and you can do a lot of operations per second on a single thread, quite a bit more than often the IO hardware card can handle. 
+
+Thus if both events and method calls come in on the same thread, what happens when we call into another service or use a library that has a *callback or some sort of async future*. The *callback or async future* will come back on a foreign thread. We need a way to get that callback to come back on the same thread as the `ServiceQueue`. This is where the `Reactor` comes into play. The `Reactor` ensures that callbacks happen on the same thread as the `Service` running in a `ServiceQueue`.
+
+If you adopt the QBit model, you embrace the fact that services can be stateful, even if the state is only counters and caches. You are in effect embracing in-memory services. This does not force you to manage state in a Java class, but it allows you to manage state and makes things like counters and stats collection chlid’s play.
+
+The missing link is *managing callbacks* so that they also come back on the same thread as the `ServiceQueue`. The `Reactor` allows callbacks to be handled like *events* and *method calls*. 
+
+
+#### Reactor to manage async calls
+```java
+
+package io.advantageous.qbit.reactive;
+
+…
+public class Reactor {
+
+   
+    /** Add an object that is auto flushed.
+     *
+     * @param serviceObject as service object that will be auto-flushed.
+     */
+    public void addServiceToFlush(final Object serviceObject) {
+       ….
+    }
+
+    /** Add a task that gets repeated.
+     *
+     * @param repeatEvery repeat Every time period
+     * @param timeUnit unit for repeatEvery
+     * @param task task to perform
+     */
+    public void addRepeatingTask(final long repeatEvery, final TimeUnit timeUnit, 
+                                                     final Runnable task) {
+
+       …
+   }
+
+   public CallbackBuilder callbackBuilder() {
+        return CallbackBuilder.callbackBuilder(this);
+    }
+
+    public CoordinatorBuilder coordinatorBuilder() {
+        return CoordinatorBuilder.coordinatorBuilder(this);
+    }
+
+…
+
+   public process() {
+       …
+   }
+
+}
+
+```
+
+You do not always need to create a callback via the Reactor. However, if you want to mutate the state of the `Service` based on a `ServiceQueue`, you will want to use a `Reactor`. Also the `Reactor` makes it convenient to have callbacks with timeouts. Those are the two use cases for the `Reactor`. You want to *enforce a timeout* or you want to *ensure that the callback executes on the same thread as the method calls and events so that the access to member variables of the service are thread safe*. The `Reactor` is stateful and meant to be owned by a single service actor (`ServiceQueue`). You must call the `Reactor`s `process` method periodically, and it is usually a good idea to do this in a `@QueueCallback` handler that handles `limit` (batch size limit has been met for our method/event queue), `idle` (our method/event queue is doing nothing), and `empty` (our queue method/event queue is empty). Calling the `Reactor`s process method gives the reactor a chance to drain callback handlers, and invoke any repeating jobs (as well as flush any collaborating service calls).
+
+####Reactor example 
  
