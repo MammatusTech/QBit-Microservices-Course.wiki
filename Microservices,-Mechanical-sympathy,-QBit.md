@@ -186,12 +186,16 @@ curl http://localhost:7777/__admin/all-nodes/
 ["HelloWorldService"]
 ```
 
+`HelloWorldService` is the only running service here.
+
 ####List all healthy nodes
 
 ```bash
 http://localhost:7777/__admin/healthy-nodes/
 ["HelloWorldService"]
 ```
+
+QBit's health system integrates with the QBit `ServiceDiscovery` service so if a service becomes unhealthy it can be unregistered in the `ServiceDiscovery` system.
 
 ####Show service's stats and metrics
 
