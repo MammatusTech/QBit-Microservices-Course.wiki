@@ -284,5 +284,347 @@ public class Reactor {
 
 You do not always need to create a callback via the Reactor. However, if you want to mutate the state of the `Service` based on a `ServiceQueue`, you will want to use a `Reactor`. Also the `Reactor` makes it convenient to have callbacks with timeouts. Those are the two use cases for the `Reactor`. You want to *enforce a timeout* or you want to *ensure that the callback executes on the same thread as the method calls and events so that the access to member variables of the service are thread safe*. The `Reactor` is stateful and meant to be owned by a single service actor (`ServiceQueue`). You must call the `Reactor`s `process` method periodically, and it is usually a good idea to do this in a `@QueueCallback` handler that handles `limit` (batch size limit has been met for our method/event queue), `idle` (our method/event queue is doing nothing), and `empty` (our queue method/event queue is empty). Calling the `Reactor`s process method gives the reactor a chance to drain callback handlers, and invoke any repeating jobs (as well as flush any collaborating service calls).
 
-####Reactor example 
+####Reactor's example 
+
+Will create a simple example to demonstrate how the reactor works. In this example will have the following components: 
+
+* `HRService` (Human resources service) that is exposed via REST.
+* `DepartmentRepo` which stores departments in a long term storage
+Department a department object.
+* `DepartmentRepoAsync` which is the async interface to `DepartmentRepo`.
+* `Reactor` which coordinates calls to `DepartmentRepo`.
+* `HRServiceMain` which constructs the servers and services queues (wiring).
+
+
+Let’s look at `HRService`. `HRService` (Human Resource Service) is a s Service that is running on a `ServiceQueue` thread.
+
+#### HRService 
+
+```java
+
+/** This is the public REST interface to the Human Resources services.
+ *
+ */
+@RequestMapping("/hr")
+public class HRService {
+
+    private final Map<Integer, Department> departmentMap 
+                               = new HashMap<>();
+
+    private final Reactor reactor;
+    private final DepartmentRepoAsync departmentRepoAsync;
+
+    /**
+     * Construct a new HR REST Service.
+     * @param reactor reactor
+     * @param departmentRepoAsync async interface to DepartmentStore
+     */
+    public HRService(final Reactor reactor, 
+                                   final DepartmentRepoAsync departmentRepoAsync) {
+        this.reactor = reactor;
+        this.reactor.addServiceToFlush(departmentRepoAsync);
+        this.departmentRepoAsync = departmentRepoAsync;
+    }
+
+    /**
+     * Add a new department
+     * @param callback callback
+     * @param departmentId department id
+     * @param department department
+     */
+    @RequestMapping(value = "/department/{departmentId}/", 
+                                    method = RequestMethod.POST)
+    public void addDepartment(final Callback<Boolean> callback, 
+                              @PathVariable("departmentId") Integer departmentId,
+                              final Department department) {
+
+        final Callback<Boolean> repoCallback = reactor.callbackBuilder()
+                .setCallback(Boolean.class, succeeded -> {
+                    departmentMap.put(departmentId, department);
+                    callback.accept(succeeded);
+                }).build();
+
+        //TODO improve this to handle timeout and error handling.
+        departmentRepoAsync.addDepartment(repoCallback, department);
+
+    }
+
+    /** Register to be notified when the service queue is idle, empty, 
+          or has hit its batch limit.
+     */
+    @QueueCallback({QueueCallbackType.EMPTY, 
+               QueueCallbackType.IDLE, QueueCallbackType.LIMIT})
+    private void process () {
+
+        /** Call the reactor to process callbacks. */
+        reactor.process();
+    }
+
+```
+
+To use the `Reactor`, you must do the following, 1) register collaborating services with `addServiceToFlush`, call the reactor’s `process` method from a `@QueueCallback method of the service that registers for idle, empty and limit notification`. The `Reactor`'s `process` method will handle registered coordinators, repeating jobs, collaborating service queue flushes, and callback timeouts & callbacks running on the same thread as the service queue. Now every time we make a call to our collaborating service we will use the callback builder from the reactor (reactor.callbackBuilder) so the reactor can manage the callback and if it times out. Let's break this down.
+
+First we register the collaborating services with `addServiceToFlush`.
+
+#### register collaborating services with addServiceToFlush
+```java
+public HRService(final Reactor reactor, 
+                                final DepartmentRepoAsync departmentRepoAsync) {
+       ...
+        this.reactor.addServiceToFlush(departmentRepoAsync);
+```
+
+Next we call the reactor’s `process` method from a `@QueueCallback` method that registers for idle, empty and limit notification.
+
+#### call the reactor’s process from a @QueueCallback method
+```java
+
+    /** Register to be notified when the service queue is 
+      idle, empty, or has hit its batch limit.
+     */
+    @QueueCallback({QueueCallbackType.EMPTY, 
+               QueueCallbackType.IDLE, QueueCallbackType.LIMIT})
+    private void process () {
+
+        /** Call the reactor to process callbacks. */
+        reactor.process();
+    }
+
+
+
+```
+
+This literally means if the queue is idle or empty or we reached the batch size limit, then run the reactor process method.  This works for most use cases, but you could opt to call reactor.process after some other important event or after X number of calls to a certain method. The reactor `process` method is where it manages the service flushes, callbacks, periodic jobs, etc.
+
+`DepartmentRepo` which stores departments in a long term storage for now is just a simple class to keep the discussion moving forward.
+
+#### DepartmentRepo which stores departments
+
+```java
+
+package com.mammatustech.hr;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Represents a storage repo. Imagine this is talking to MongoDB or
+ * Cassandra. Perhaps it is also indexing the department name via
+ * SOLR. It does all of this and then returns when it is finished.
+ * If this in turn called other services, it would use a Callback instead of
+ * returning a boolean.
+ */
+public class DepartmentRepo {
+
+    private final Map<Long, Department> departmentMap = new HashMap<>();
+
+
+    /**
+     * Add a department.
+     * @param department department we are adding.
+     * @return true if successfully stored the department
+     */
+    public boolean addDepartment(final Department department) {
+
+        departmentMap.put(department.getId(), department);
+        return true;
+    }
+}
+
+```
+For now imagine it writing to database or *Cassandra* or *LevelDB* or something.
+
+Since this is such a simple version, we don’t even need a Callback, but we do need one when we call it. (Later we will coordinate multiple calls). 
+
+`DepartmentRepoAsync` which is the async interface to `DepartmentRepo` so it allows async access even though, it does not technically need it yet.
+
+#### DepartmentRepoAsync which is the async interface to DepartmentRepo
+
+```java
+package com.mammatustech.hr;
+
+
+import io.advantageous.qbit.reactive.Callback;
+
+/**
+ * Async interface to DepartmentRepo internal service.
+ *
+ */
+public interface DepartmentRepoAsync {
+
+    /**
+     * Add a department to the repo.
+     * @param callback callback which returns the success code async.
+     * @param department department to add
+     */
+     void addDepartment(final Callback<Boolean> callback,
+                        final Department department);
+
+}
+
+```
+
+There is nothing special about the Department object.
+
+#### Department Object
+```java
+package com.mammatustech.hr;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Department {
+
+    private final long id;
+    private final String name;
+    private final List<Employee> employeeList;
+
+    public Department(long id, String name, List<Employee> employeeList) {
+        this.id = id;
+        this.name = name;
+        this.employeeList = employeeList;
+    }
+
+    public void addEmployee(Employee employee) {
+        employeeList.add(employee);
+    }
+
+    public List<Employee> getEmployeeList() {
+        return new ArrayList<>(employeeList);
+    }
+
+    public long getId() {
+        return id;
+    }
+}
+
+```
+
+`HRServiceMain` constructs the servers and services queues and starts them up. It is the bootstrap class.
+
+
+## HRServiceMain wires up DepartmentRepo and HRService
+```java
+
+/**
+ * Default port for admin is 7777.
+ * Default port for main endpoint is 8080.
+ *
+ * <pre>
+ * <code>
+ *
+ *     Access the service:
+ *
+ *    $ curl http://localhost:8888/v1/...
+ *
+ *
+ *     To see swagger file for this service:
+ *
+ *    $ curl http://localhost:7777/__admin/meta/
+ *
+ *     To see health for this service:
+ *
+ *    $ curl http://localhost:8888/__health
+ *     Returns "ok" if all registered health systems are healthy.
+ *
+ *     OR if same port endpoint health is disabled then:
+ *
+ *    $ curl http://localhost:7777/__admin/ok
+ *     Returns "true" if all registered health systems are healthy.
+ *
+ *
+ *     A node is a service, service bundle, queue, or server endpoint that is being monitored.
+ *
+ *     List all service nodes or endpoints
+ *
+ *    $ curl http://localhost:7777/__admin/all-nodes/
+ *
+ *
+ *      List healthy nodes by name:
+ *
+ *    $ curl http://localhost:7777/__admin/healthy-nodes/
+ *
+ *      List complete node information:
+ *
+ *    $ curl http://localhost:7777/__admin/load-nodes/
+ *
+ *
+ *      Show service stats and metrics
+ *
+ *    $ curl http://localhost:8888/__stats/instance
+ * </code>
+ * </pre>
+ */
+public class HRServiceMain {
+
+    public static void main(final String... args) throws Exception {
+
+        /* Create the ManagedServiceBuilder which 
+               manages a clean shutdown, health, stats, etc. */
+        final ManagedServiceBuilder managedServiceBuilder =
+                ManagedServiceBuilder.managedServiceBuilder()
+                        .setRootURI("/v1") //Defaults to services
+                        .setPort(8888); //Defaults to 8080 or environment variable PORT
+
+
+        /* Build the reactor. */
+        final Reactor reactor = ReactorBuilder.reactorBuilder()
+                                .setDefaultTimeOut(1)
+                                .setTimeUnit(TimeUnit.SECONDS)
+                                .build();
+
+
+        /* Build the service queue for DepartmentRepo. */
+        final ServiceQueue departmentRepoServiceQueue = 
+                            managedServiceBuilder
+                                 .createServiceBuilderForServiceObject(
+                                         new DepartmentRepo()).build();
+
+        departmentRepoServiceQueue
+                 .startServiceQueue()
+                 .startCallBackHandler();
+        
+        /* Build the remote interface for department repo. */
+        final DepartmentRepoAsync departmentRepoAsync =
+                          departmentRepoServiceQueue
+                              .createProxy(DepartmentRepoAsync.class);
+
+
+
+        /* Start the service. */
+        managedServiceBuilder.addEndpointService(
+               new HRService(reactor, departmentRepoAsync)) //Register HRService
+                .getEndpointServerBuilder()
+                .build().startServer();
+
+        /* Start the admin builder which exposes health 
+                     end-points and swagger meta data. */
+        managedServiceBuilder.getAdminBuilder().build().startServer();
+
+        System.out.println("HR Server and Admin Server started");
+
+    }
+}
+
+```
+
+You can get the code for this example and all examples for this tutorial from:
+
+```bash
+git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
+```
+
+####Run it
+```bash
+cd ~/reactor 
+gradle run 
+```
+?????????????????????????????????????????????????
+
+  There is even a REST client generated with swagger to exercise this example [HRService client generated with Swagger](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-resource-url). 
+
+
+##QBit idiomatic java
+
+####event bus example
  
