@@ -171,6 +171,14 @@ Returns "ok" if all registered health systems are healthy.
 By default when you use the `ManagedServiceBuilder` you get a health check on the same port as your main web service port.
 The health check is not a simple endpoint that returns "ok" with a status 200. It in fact will check to see if all `ServiceQueue` services (internal and exposed) are still running. If a `ServiceQueue` or `ServiceServerEndpoint` does not check-in with the health system the health end point will return a 500 code with the message "fail". 
 
+####Check health over admin
+```bash
+curl http://localhost:7777/__admin/ok
+"true"
+```
+
+returns "true" if all registered health systems nodes are healthy.
+
 ####List all running services
 
 ```bash
