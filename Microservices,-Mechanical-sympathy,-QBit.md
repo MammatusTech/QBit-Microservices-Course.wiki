@@ -148,7 +148,7 @@ public class HelloWorldService {
 
 ```bash
 cd ~/hello-world
-gradle run
+gradle runHelloWorldService
 
 Servers started
 > Building 75% > :hello-world:run
@@ -617,11 +617,11 @@ git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
 ####Run it
 ```bash
 cd ~/reactor 
-gradle run 
+gradle runReactor 
 ```
 ?????????????????????????????????????????????????
 
-  There is even a REST client generated with swagger to exercise this example [HRService client generated with Swagger](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-resource-url). 
+There is even a REST client generated with swagger to exercise this example [HRService client generated with Swagger](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-resource-url). 
 
 
 ##QBit idiomatic java
