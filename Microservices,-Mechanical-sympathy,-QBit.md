@@ -631,7 +631,137 @@ There is even a REST client generated with swagger to exercise this example [HRS
 
 ##QBit idiomatic java
 
-QBit embraces object oriented programming, it does this in a way that the objects can own their state and easily react to changes. This enables us to do in-memory computing.  
+QBit embraces object oriented programming, it does this in a way that the objects can own their state and easily react to changes. This enables us to do in-memory computing. To demonstrate this will go over an event bus example.
 
-####event bus example
+QBit has an event bus. The event bus is loosely modeled after the Vertx event bus, except with QBit you can send strongly typed objects, JSON, Maps, etc. the event bus was written with the QBit library so it is not only a fast event bus, but it is an example of how to use QBit to write a fast service. An advantage of Using the event bus with QBit services is that the events come into the same queue that handles the method calls so that the events method calls are thread safe. Everything comes in on the same thread, events and methods. Also the event bus is a great way to include additional services without disrupting existing services. To demonstrate will go over the `employee example`. 
+
+
+####The employee example
+
+Let's build a set of services that can handle the hirring of a new employee. We want to add the employee to the payroll system, enroll the employee into the benefits system and we want to invite them to our community outreach program.
+We will define four services but the first service will not know about the other service and so on. Then we can add more services in the future which can listen to events and participate in the new employee being hired.
+This example uses two channels:  
+
+####The channels 
+```java
+public static final String NEW_HIRE_CHANNEL = "com.mycompnay.employee.new";
+public static final String PAYROLL_ADJUSTMENT_CHANNEL = "com.mycompnay.employee.payroll";
+```
+
+The first channel `NEW_HIRE_CHANNEL` is where we send new employee objects when they are hired. A whole slew of services could be listening to this channel.
+
+An employee object looks like this:
+
+####Employee object
+```java
+ public Employee(String firstName, int employeeId) {
+            this.firstName = firstName;
+            this.employeeId = employeeId;
+        }
+
+ public String getFirstName() {
+            return firstName;
+        }
+        public int getEmployeeId() {
+            return employeeId;
+        }
+        @Override
+        public String toString() {
+            return "Employee{" +
+                    "firstName='" + firstName + '\'' +
+                    ", employeeId=" + employeeId +
+                    '}';
+```
+
+This example has three services: `EmployeeHiringService`, `BenefitsService`, and `PayrollService`.
+These services are inproc services. QBit supports WebSocket, HTTP and REST remote services as well, but for now, let's focus on inproc services. If you understand inproc then you will understand remote.
+The `EmployeeHiringService` actually fires off the events to the other two services:
+
+####The EmployeeHiringService
+
+```java
+public class EmployeeHiringService {
+        public void hireEmployee(final Employee employee) {
+            int salary = 100;
+            System.out.printf("Hired employee %s\n", employee);
+            //Does stuff to hire employee
+            //Sends events
+            final EventManager eventManager = 
+                              serviceContext().eventManager();
+            eventManager.send(NEW_HIRE_CHANNEL, employee);
+            eventManager.sendArray(PAYROLL_ADJUSTMENT_CHANNEL, 
+                                                employee, salary);
+        }
+    }
+```
+
+In this example we are using the services within QBit doing that will give us a alot of advantages; the events come into the same queue that handles the method calls so the events method calls are thread safe. Everything comes in on the same thread, events and methods. To wire off the services into qbit, it is very simple you just do the following:
+
+####Wire the EmployeeHiringService into QBit
+
+```java
+EmployeeHiringService employeeHiring = new EmployeeHiringService();
+Service employeeHiringService = serviceBuilder()
+                .setServiceObject(employeeHiring)
+                .setInvokeDynamic(false).build();
+```
+
+When working inside of a QBit Service, you can access the event manager using `serviceContext().eventManager()`. If you access it this way, the flushing is taken care of for you. Flushing messages to other services in batches helps with the performance. You have to flush after you use a client proxy. The `eventManager()` method returns a client proxy. When running inside of QBit, you do not have to flush, it is done for you at the time when/where you will get the most performance out of the system. This is what allows the event manager to send so many messages in such a short period of time. Not only send the messages but en-queue them onto other service queues.
+
+Notice for the `EmployeeHiringService` that we call `sendArray` so we can send the employee and his salary. The listener for `PAYROLL_ADJUSTMENT_CHANNEL` will have to handle both an employee and an int that represents the new employee salary.
+
+The `BenefitsService` listens for new employees being hired so it can enroll them into the benefits system. The `@OnEvent` annotation is an alternative to `@Listen`, you can also use the later:
+
+####The BenefitService
+
+```java
+public class BenefitsService {
+        @OnEvent(NEW_HIRE_CHANNEL)
+        public void enroll(final Employee employee) {
+            System.out.printf("Employee enrolled into benefits system employee %s %d\n",
+                    employee.getFirstName(), employee.getEmployeeId());
+        }
+    }
+```
+
+`employee` is the Employee object from the EmployeeHiringService. so you can get your benefits.
+As i showed you before; here we create the objects and  wire all the services into the QBit queuing apparatus.
+
+####Creating objects and wiring the services into QBit
+
+```java
+EmployeeHiringService employeeHiring = new EmployeeHiringService();
+        PayrollService payroll = new PayrollService();
+        BenefitsService benefits = new BenefitsService();
+        Service employeeHiringService = serviceBuilder()
+                .setServiceObject(employeeHiring)
+                .setInvokeDynamic(false).build();
+        Sys.sleep(100);
+        Service payrollService = serviceBuilder()
+                .setServiceObject(payroll)
+                .setInvokeDynamic(false).build();
+        Sys.sleep(100);
+        Service employeeBenefitsService = serviceBuilder()
+                .setServiceObject(benefits)
+                .setInvokeDynamic(false).build();
+```
+
+The objects `employeeHiringService`, `payrollService`, `employeeBenefitsService` are now QBit services.
+To start things off, you need to get a client proxy to the `EmployeeHiringService` using the `employeeHiringService`.
+Also to invoke a method on a QBit service, you want to get a client proxy. A client proxy will send messages to a service. The service will get those messages as method calls.
+Every call is sent over a high-speed internal inproc queue. You can also use a client proxy to talk to QBit over WebSockets.
+To create a proxy you use the createProxy method of Service:
+
+####Create the proxy
+```java
+EmployeeHiringServiceClient employeeHiringServiceClientProxy = 
+employeeHiringService.createProxy(EmployeeHiringServiceClient.class);
+```
+
+
+
+
+
+
+
  
