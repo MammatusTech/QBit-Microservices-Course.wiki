@@ -48,7 +48,7 @@ Whether QBIt is calling another async service or calling another QBit async serv
 
 ####Metrics, Monitoring, Health checks
 
-With Microservices; Metrics, Health checks, and monitoring are not only present to be able to graph them and understand them over time but you should be able to query these metrics and make decision based on them. A true Mircoservice embraces the ability not just to monitor but also to react. This is what we do with QBit. With QBit every service you create gets wired into the health system, gets wired into the stats system, and can monitor the method calls we are calling to call. We will go over a simple 'Hello World' example to demonstrate how to query or to access the service, to see the health status of the service, to list all healthy nodes (Node is service, service bundle, queue, or server endpoint that is being monitored), to list all healthy nodes, and to show service stats and metrics.
+With a Microservice architecture; Metrics, Health checks, and monitoring should not only be present to be able to graph them and understand them over time but you should be able to query these metrics and make decision based on them. A true Mircoservice embraces the ability not just to monitor but also to react. In a Microservice architecture services have to be reactive, self reporting, report their health. Your Microservice has to work with the compute resources and they have to notify the compute resources for example when they are not healthy or for example if your system has to load users from a back-end system you should know how many users per second you have to load, if your system has to add new users you should know how many new users are being added. This is what we do with QBit. With QBit every service you create gets wired into the health system, gets wired into the stats system, and can monitor the method calls we are going to call. We will go over a simple 'Hello World' example to demonstrate how to query or to access the service, to see the health status of the service, to list all healthy nodes (Node is service, service bundle, queue, or server endpoint that is being monitored), to list all healthy nodes, and to show service stats and metrics.
 
 You can get the code for all the examples you find on this tutorial from here:
 
@@ -630,6 +630,8 @@ There is even a REST client generated with swagger to exercise this example [HRS
 
 
 ##QBit idiomatic java
+
+QBit embraces object oriented programming, it does this in a way that the objects can own their state and easily react to changes. This enables us to do in-memory computing.  
 
 ####event bus example
  
