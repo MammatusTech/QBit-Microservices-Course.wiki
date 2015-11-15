@@ -758,9 +758,78 @@ EmployeeHiringServiceClient employeeHiringServiceClientProxy =
 employeeHiringService.createProxy(EmployeeHiringServiceClient.class);
 ```
 
+Now that we created our proxy, we can send messages to it. Here the client proxy is used to hire `Fadi` with an ID number of 1.
 
+####Hiring Fadi
 
+```java
+employeeHiringServiceClientProxy.hireEmployee(new Employee("Fadi", 1));
+```
 
+Every so often, we have to flush calls to the client proxy.
+The client proxy will flush calls every time the queue batch size is met. So if the queue batch size was set to 5, then it would flush every five calls. But no matter, when you are done making calls, you should flush the calls as follows:
+
+####Flushing the calls
+
+```java
+  flushServiceProxy(employeeHiringServiceClientProxy);
+```
+
+If you were making calls to a service in a tight loop, you may want to flush every ten calls or every 100 calls. Or you may want to flush related calls.
+If you set the batch size to 1, then every method calls is flushed, but this hampers performance.
+If you use the event manager service, it will get auto flushed for you but in an extremely performant way. We may provide similar support for injected client proxies into a service.
+Now we are all done. But you know how apps are. Later someone decides to create a community outreach program. Now what?
+Simple enough, we just add another service to listen to the new hire event channel.
+First we define our POJO:
+
+#### VolunteerService 
+
+```java
+public class VolunteerService {
+        @OnEvent(NEW_HIRE_CHANNEL)
+        public void invite(final Employee employee) {
+            System.out.printf("Employee will be invited to the community outreach program %s %d\n",
+                    employee.getFirstName(), employee.getEmployeeId());
+        }
+    }
+```
+So now we have our new service.
+Let's wire it in:
+
+####Wiring VolunteerService into QBit 
+```java
+VolunteerService volunteering = new VolunteerService(); 
+Service volunteeringService = serviceBuilder()
+                .setServiceObject(volunteering)
+                .setInvokeDynamic(false).build();
+```
+
+To get the code for this example and every example in this tutorial:
+
+```bash
+git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
+```
+
+####To run this example
+
+```bash
+cd ~/EmployeeEventExample 
+
+gradle runEventBusEmployee 
+```
+
+You should get the following:
+
+```bash
+Hired employee Employee{firstName='Fadi', employeeId=1}
+Employee added to payroll  Fadi 1 100
+Employee enrolled into benefits system employee Fadi 1
+Employee will be invited to the community outreach program Fadi 1
+```
+
+Now our new employee is hired, added to the payroll system, enrolled into benefits and are invited to our community outreach program. 
+
+##Conclusion 
 
 
 
