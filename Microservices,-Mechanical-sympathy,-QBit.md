@@ -624,10 +624,6 @@ git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
 cd ~/reactor 
 gradle runReactor 
 ```
-?????????????????????????????????????????????????
-
-There is even a REST client generated with swagger to exercise this example [HRService client generated with Swagger](https://github.com/MammatusTech/qbit-microservices-examples/tree/master/swagger-client-resource-url). 
-
 
 ##QBit idiomatic java
 
@@ -813,7 +809,7 @@ git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
 ####To run this example
 
 ```bash
-cd ~/EmployeeEventExample 
+cd ~/event-bus-system-qbit
 
 gradle runEventBusEmployee 
 ```
