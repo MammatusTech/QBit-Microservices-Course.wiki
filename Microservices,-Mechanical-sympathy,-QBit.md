@@ -61,11 +61,10 @@ QBit services can automatically be enrolled in the QBit health system or the QBi
 
 Whether QBIt is calling another async service or calling another QBit async service (remote or local) or is using a pool of services to call a blocking IO service one thing is clear, you need *async call coordination*.
 
-NOTE: LEFT OFF HERE... 
 
 ##Metrics, Monitoring, Health checks
 
-With a Microservice architecture; Metrics, Health checks, and monitoring should not only be present to be able to graph them and understand them over time but you should be able to query these metrics and make decision based on them. A true Mircoservice embraces the ability not just to monitor but also to react. In a Microservice architecture services have to be reactive, self reporting, report their health. Your Microservice has to work with the compute resources and they have to notify the compute resources for example when they are not healthy or for example if your system has to load users from a back-end system you should know how many users per second you have to load, if your system has to add new users you should know how many new users are being added. This is what we do with QBit. With QBit every service you create gets wired into the health system, gets wired into the stats system, and can monitor the method calls we are going to call. We will go over a simple 'Hello World' example to demonstrate how to query or to access the service, to see the health status of the service, to list all healthy nodes (Node is service, service bundle, queue, or server endpoint that is being monitored), to list all healthy nodes, and to show service stats and metrics.
+With a **microservice architecture**, *metrics*, *health checks*, and *monitoring* should not only be present to be able to graph and understand them over time, but you should be able to query these metrics and make decision based on them. This is a form of fast-lane data analytics. A true *mircoservices architecture* embraces the ability not just to monitor but also to react. In a **microservice architecture** services have to be reactive, self reporting, and report their health. Your Microservice has to work with the compute resources (EC2, your cloud orchestration, Mesosphere, docker, Heroku, etc.)  and they have to notify the compute resource orchestration for example when they are not healthy or for example if your system has to load users from a back-end system you should know how many users per second you have to load, if your system has to add new users you should know how many new users are being added. This is what we do with QBit. With QBit every service you create gets wired into the health system, gets wired into the stats system, and can monitor the method calls we are going to call (timing and counts). We will go over a simple 'Hello World' example to demonstrate how to query or to access the service, to see the health status of the service, to list all healthy nodes (Node is service, service bundle, queue, or server endpoint that is being monitored), to list all healthy nodes, and to show service stats and metrics.
 
 You can get the code for all the examples you find on this tutorial from here:
 
@@ -76,23 +75,6 @@ git clone https://github.com/MammatusTech/QBit-Microservices-Course.git
 ####build.gradle Listing for the hello-world example
 
 ```java
-/*
- * Copyright (c) 2015. Rick Hightower, Mammatus Technology (http://www.mammatustech.com/)
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *  		http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- * QBit - The Microservice lib for Java : JSON, WebSocket, REST. Be The Web!
- */
 group 'qbit-ex'
 version '1.0-SNAPSHOT'
 
@@ -186,7 +168,7 @@ curl http://localhost:8080/__health
 ```
 Returns "ok" if all registered health systems are healthy.
 By default when you use the `ManagedServiceBuilder` you get a health check on the same port as your main web service port.
-The health check is not a simple endpoint that returns "ok" with a status 200. It in fact will check to see if all `ServiceQueue` services (internal and exposed) are still running. If a `ServiceQueue` or `ServiceServerEndpoint` does not check-in with the health system the health end point will return a 500 code with the message "fail". 
+The health check is not a simple endpoint that returns "ok" with a status 200. It in fact, it will check to see if all `ServiceQueue` services (internal and exposed) are still running. If a `ServiceQueue` or `ServiceServerEndpoint` does not check-in with the health system the health end point will return a 500 code with the message "fail". 
 
 ####Check health over admin
 ```bash
@@ -194,7 +176,7 @@ curl http://localhost:7777/__admin/ok
 "true"
 ```
 
-returns "true" if all registered health systems nodes are healthy.
+The above returns "true" if all registered health systems nodes are healthy.
 
 ####List all running services
 
@@ -212,7 +194,9 @@ http://localhost:7777/__admin/healthy-nodes/
 ["HelloWorldService"]
 ```
 
-QBit's health system integrates with the QBit `ServiceDiscovery` service so if a service becomes unhealthy it can be unregistered in the `ServiceDiscovery` system.
+QBit's health system integrates with the QBit `ServiceDiscovery` service so if a service becomes unhealthy it can be unregistered in the `ServiceDiscovery` system. This works with the QBit [Consul](https://consul.io/) integration.
+
+EDIT SUGGESTION USE jq to format the json. Also We should give the service a title so it does not use the default of "application.title.goes.here". Also we don't need to show all of the metrics. 
 
 ####Show service's stats and metrics
 
@@ -225,25 +209,28 @@ As you can see QBit supports monitoring, health checks, and metrics. You can jus
 
 ##QBit's Reactor
 
-In order to scale with a Microservice architecture you need asynchronous calls put in place because with a microservice architecture you have components/services connected to each other via REST across different servers and processes. This introduces all sorts of coordination issues because now you have to consider issues like Network latency, fault tolerance, etc... And coordinating asynchronous calls is somewhat difficult. But in order to have a true Microservice architecture you need to deal with asynchronous calls. As Martin Fowler mentioned in one of his papers
+In order to scale with a *microservice architecture* you need asynchronous calls put in place because with a microservice architecture you have components/services connected to each other via REST across different servers and processes. This introduces all sorts of coordination issues because now you have to consider issues like network latency, fault tolerance, etc. Coordinating asynchronous calls is somewhat difficult. But in order to have a true *microservice architecture* you need to deal with asynchronous calls. As Martin Fowler mentioned in one of his papers
 
 > "Any time you have a number of synchronous calls between services you will encounter the multiplicative effect of downtime. Simply, this is when the downtime of your system becomes the product of the downtimes of the individual components. You face a choice, making your calls asynchronous or managing the downtime."
 ([Microservices paper by Martin Fowler](http://martinfowler.com/articles/microservices.html)).
 
-QBit provides support for coordinating asynchronous calls and avoiding cascading failures. 
 
-To conclude if you see a tutorial that makes a lot of synchronous calls and does not discuss eliminating cascading failures and the need for asynchronous programming, realize you are not really reading a Microserivce tutorial, you are reading a tutorial most likely on how to expose your classes as REST. Microservices is more. This is a Microservices tutorial.
+
+QBit provides support for coordinating asynchronous calls which is needed to support [reactive programming](https://github.com/MammatusTech/qbit-microservices-examples/wiki/Reactor-tutorial--%7C-reactively-handling-async-calls-with-QBit-Reactive-Microservices) which is need to avoiding cascading failures. If you are doing Microservice development, and you are not avoiding cascading failures than you are not really doing Microservice development. 
+
+To conclude if you see a tutorial that makes a lot of synchronous calls and does not discuss eliminating cascading failures and the need for asynchronous programming, realize you are not really reading a Microserivces tutorial, you are reading a tutorial most likely on how to expose your classes as REST. Microservices is more. This is a Microservices tutorial.
 
 Asynchronous programming is also very important if you want to make the best use of your hardware. There is little point in starting up thousands of threads that are waiting on IO. Instead you can have fewer CPU threads and use a async model.
 
 An asynchronous programming model is not in and of itself a reactive programming model. You need asynchronous model before you can have a truly reactive model. In order to have a reactive model, you need to be able to coordinate asynchronous calls.
 
-**What makes a system a reactive system?** The ability to handle a non-responsive system is what makes a reactive system reactive. The system has to be able to react to things like timeouts or downstream failures. The main mission of reactive system is to not have a cascading failure.
-Things like async call coordination, handling async call timeouts, coordinating complex async calls, and populating caches based on events, and having periodic jobs to manage real-time stats, cache eviction, and complex call coordination is needed. A system that provides these things is a reactive system. In QBit the main interface to this reactive system is the Reactor.
+**What makes a system a reactive system?** The ability to handle a non-responsive system is what makes a reactive system reactive. The system has to be able to react to things like timeouts or downstream failures. The main mission of reactive system is to not have a cascading failure, and for the overall system to be resilient.
 
-The `Reactor` ensures that *async calls* come in on the same thread as the method calls and event publication that the ServiceQueue already handles not a foreign thread so the callback handlers are thread safe. The `Reactor` is more or less a utility class to manage async calls and periodic jobs.
+Things like async call coordination, handling async call timeouts, coordinating complex async calls, and populating caches based on events, and having periodic jobs to manage real-time stats, cache eviction, and complex call coordination is needed. A system that provides these things is a reactive system. In QBit the main interface to this reactive system is the **Reactor**.
 
-The `Reactor` works in concert with a `ServiceQueue` to manage async calls and schedule periodic jobs. Events and method calls that come through a `ServiceQueue` are guaranteed to come in on the same thread. The `ServiceQueue` based service is inherently thread safe. This is not a new idea *DCOM* supported this with active objects and apartment model threading, *Akka* supports this same concept with typed Actors and the LMAX architecture for trading uses the same principle (although souped up and highly optimized for high-speed trading). As it turns out, CPUs are fairly fast, and you can do a lot of operations per second on a single thread, quite a bit more than often the IO hardware card can handle. 
+The `Reactor` ensures that *async calls* come in on the same thread as the method calls and event publication that the `ServiceQueue` already handles not on a foreign thread so the callback handlers are thread safe. The `Reactor` is more or less a utility class to manage async calls and periodic jobs.
+
+The `Reactor` works in concert with a `ServiceQueue` to manage async calls and schedule periodic jobs. Events and method calls that come through a `ServiceQueue` are guaranteed to come in on the same thread. The `ServiceQueue` based service is inherently thread safe. This is not a new idea *DCOM* supported this with active objects and apartment model threading, *Akka* supports this same concept with typed Actors and the LMAX architecture for trading uses the same principle (although souped up and highly optimized for high-speed trading). As it turns out, CPUs are fairly fast, and you can do a lot of operations per second on a single thread, quite a bit more than the IO hardware card can often handle. 
 
 Thus if both events and method calls come in on the same thread, what happens when we call into another service or use a library that has a *callback or some sort of async future*. The *callback or async future* will come back on a foreign thread. We need a way to get that callback to come back on the same thread as the `ServiceQueue`. This is where the `Reactor` comes into play. The `Reactor` ensures that callbacks happen on the same thread as the `Service` running in a `ServiceQueue`.
 
@@ -299,7 +286,7 @@ public class Reactor {
 
 ```
 
-You do not always need to create a callback via the Reactor. However, if you want to mutate the state of the `Service` based on a `ServiceQueue`, you will want to use a `Reactor`. Also the `Reactor` makes it convenient to have callbacks with timeouts. Those are the two use cases for the `Reactor`. You want to *enforce a timeout* or you want to *ensure that the callback executes on the same thread as the method calls and events so that the access to member variables of the service are thread safe*. The `Reactor` is stateful and meant to be owned by a single service actor (`ServiceQueue`). You must call the `Reactor`s `process` method periodically, and it is usually a good idea to do this in a `@QueueCallback` handler that handles `limit` (batch size limit has been met for our method/event queue), `idle` (our method/event queue is doing nothing), and `empty` (our queue method/event queue is empty). Calling the `Reactor`s process method gives the reactor a chance to drain callback handlers, and invoke any repeating jobs (as well as flush any collaborating service calls).
+You do not always need to create a callback via the Reactor. However, if you want to mutate the state of the `Service` based on a `ServiceQueue`, you will want to use a `Reactor`. Also the `Reactor` makes it convenient to have callbacks with timeouts. Those are the two use cases for the `Reactor`. You want to *enforce a timeout* or you want to *ensure that the callback executes on the same thread as the method calls and events so that the access to member variables of the service are thread safe*. The `Reactor` is stateful and meant to be owned by a single service actor (`ServiceQueue`). You must call the `Reactor`s `process` method periodically, and it is usually a good idea to do this in a `@QueueCallback` handler that handles `limit` (batch size limit has been met for our method/event queue), `idle` (our method/event queue is doing nothing), and `empty` (our queue method/event queue is empty). Calling the `Reactor`s process method gives the reactor a chance to drain callback handlers, and invoke any repeating jobs (as well as flush any collaborating service calls). (There is also a class called BaseService that handles the reactor correctly for you and provides some utility methods for tracking service stats, and more.)
 
 ####Reactor's example 
 
@@ -384,7 +371,7 @@ To use the `Reactor`, you must do the following:
 - register collaborating services with `addServiceToFlush`.
 - call the reactor’s `process` method from a `@QueueCallback method of the service that registers for idle, empty and limit notification`. 
 
-The `Reactor`'s `process` method will handle registered coordinators, repeating jobs, collaborating service queue flushes, and callback timeouts & callbacks running on the same thread as the service queue. Now every time we make a call to our collaborating service we will use the callback builder from the reactor (reactor.callbackBuilder) so the reactor can manage the callback and if it times out. Let's break this down.
+The `Reactor`'s `process` method will handle registered coordinators, repeating jobs, collaborating service queue flushes, and callback timeouts & callbacks running on the same thread as the service queue. Now every time we make a call to our collaborating service we will use the callback builder from the reactor (`reactor.callbackBuilder`) so the reactor can manage the callback and if it times out. Let's break this down.
 
 First we register the collaborating services with `addServiceToFlush`.
 
@@ -416,6 +403,7 @@ Next we call the reactor’s `process` method from a `@QueueCallback` method tha
 
 ```
 
+TODO LEFT OFF HERE
 This literally means if the queue is idle or empty or we reached the batch size limit, then run the reactor process method.  This works for most use cases, but you could opt to call reactor. Process after some other important event or after X number of calls to a certain method. The reactor `process` method is where it manages the service flushes, callbacks, periodic jobs, etc.
 
 `DepartmentRepo` which stores departments in a long term storage for now is just a simple class to keep the discussion moving forward.
