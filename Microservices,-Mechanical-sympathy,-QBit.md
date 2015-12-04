@@ -36,6 +36,7 @@ Originally the racing driver Jackie Stewart came up with the word 'Mechanical sy
 It looks scary compared to an ordinary steeling wheel. Don't be intimidated by all the nobs you see; for example one of them is used to make the car go faster but at the same time it will wear the engine down and consume more fuel, another one is to adjust the front and rear brake balance. So all these nobs are just tools for the driver to get the most speed out of his car, this explains "mechanical sympathy". This is also explained this way by Martin Thompson.
 
 IS THIS A QUOTE? SHOULD WE USE A BLOCK QUOTE HERE? (RICK)
+IT IS NOT a QUOTE, he just used a similar example to explain (Fadi)
 
 We believe it is very similar in computer science, developers can write very fast code if they have a good understanding of how the hardware used in computing (CPU, L1 cache, L2, L3, main memory, etc...) works.
 
